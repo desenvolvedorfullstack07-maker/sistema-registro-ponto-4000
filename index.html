@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ponto Ágil — Registro de Ponto para 4.000 Funcionários</title>
+<style>
+  :root{
+    --preto:#070b12; --preto2:#0d1522; --azul:#38bdf8; --azul-claro:#bae6fd;
+    --azul-suave:#e0f2fe; --branco:#ffffff; --cinza:#64748b; --linha:#dbe7f3;
+    --verde:#16a34a; --vermelho:#dc2626; --amarelo:#f59e0b; --raio:16px;
+    --sombra:0 10px 30px rgba(2,32,71,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#eef6fd;color:#0f172a}
+  a{color:inherit;text-decoration:none}
+  header{background:linear-gradient(120deg,var(--preto) 55%,#0c2a44);color:#fff;padding:22px 0 26px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .marca{display:flex;align-items:center;gap:14px}
+  .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--azul),#0284c7);
+        display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 20px rgba(56,189,248,.45)}
+  .marca h1{font-size:26px;letter-spacing:.3px}
+  .marca h1 span{color:var(--azul)}
+  .marca p{color:var(--azul-claro);font-size:13.5px;margin-top:2px}
+  .relogio{text-align:right}
+  .relogio .hora{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .relogio .data{color:var(--azul-claro);font-size:13px;margin-top:4px;text-transform:capitalize}
+  nav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+  nav a{background:rgba(255,255,255,.08);border:1px solid rgba(186,230,253,.35);color:#e0f2fe;
+        padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:.2s}
+  nav a:hover{background:var(--azul);color:var(--preto)}
+  main{padding:26px 0 40px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+  .card{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:18px;box-shadow:var(--sombra)}
+  .card .rotulo{font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--cinza)}
+  .card .valor{font-size:34px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+  .card .detalhe{font-size:13px;color:var(--cinza);margin-top:2px}
+  .card.destaque{background:linear-gradient(135deg,var(--preto2),#0c2a44);color:#fff;border:none}
+  .card.destaque .rotulo,.card.destaque .detalhe{color:var(--azul-claro)}
+  .grade{display:grid;grid-template-columns:430px 1fr;gap:20px;align-items:start}
+  section.painel{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:22px;margin-bottom:20px}
+  section.painel h2{font-size:19px;margin-bottom:4px}
+  section.painel .sub{color:var(--cinza);font-size:13.5px;margin-bottom:16px}
+  label{font-size:13px;font-weight:700;color:#334155;display:block;margin-bottom:6px}
+  input,select{width:100%;padding:11px 13px;border:1.5px solid var(--linha);border-radius:10px;font-size:15px;background:#fbfdff;outline:none}
+  input:focus,select:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+  .linha{display:flex;gap:10px}
+  .linha>*{flex:1}
+  button{cursor:pointer;border:none;border-radius:10px;font-weight:700;font-size:14.5px;padding:11px 18px;transition:.15s}
+  button:active{transform:scale(.98)}
+  .btn-azul{background:var(--azul);color:var(--preto)}
+  .btn-azul:hover{background:#0ea5e9;color:#fff}
+  .btn-escuro{background:var(--preto2);color:#fff}
+  .btn-claro{background:var(--azul-suave);color:#075985}
+  .btn-claro:hover{background:var(--azul-claro)}
+  .funcionario{display:flex;gap:14px;align-items:center;background:var(--azul-suave);border:1px solid var(--azul-claro);
+               border-radius:14px;padding:14px;margin:16px 0}
+  .avatar{width:62px;height:62px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+          font-weight:800;font-size:21px;color:#fff;background:linear-gradient(135deg,#0284c7,var(--preto2));overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .funcionario h3{font-size:17px}
+  .funcionario p{font-size:13px;color:#475569;margin-top:2px}
+  .selo{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:800;margin-top:6px}
+  .selo.dentro{background:#dcfce7;color:#166534}
+  .selo.fora{background:#fee2e2;color:#991b1b}
+  .selo.sem{background:#e2e8f0;color:#475569}
+  .camera{background:var(--preto);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:4/3;
+          display:flex;align-items:center;justify-content:center;color:var(--azul-claro);text-align:center}
+  .camera video,.camera img.foto{width:100%;height:100%;object-fit:cover;display:none}
+  .camera .aviso{padding:24px;font-size:14px;line-height:1.5}
+  .camera .aviso .icone{font-size:40px;display:block;margin-bottom:8px}
+  .botoes-camera{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .botoes-camera button{flex:1;min-width:120px}
+  .ponto{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .ponto button{padding:20px 10px;font-size:19px;border-radius:14px;color:#fff;letter-spacing:.5px}
+  .btn-entrada{background:linear-gradient(135deg,#22c55e,var(--verde));box-shadow:0 10px 22px rgba(22,163,74,.35)}
+  .btn-saida{background:linear-gradient(135deg,#ef4444,var(--vermelho));box-shadow:0 10px 22px rgba(220,38,38,.35)}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;display:none;line-height:1.45}
+  .msg.ok{background:#dcfce7;color:#166534;display:block}
+  .msg.erro{background:#fee2e2;color:#991b1b;display:block}
+  .msg.info{background:var(--azul-suave);color:#075985;display:block}
+  .filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--cinza);
+     padding:10px 8px;border-bottom:2px solid var(--linha)}
+  td{padding:9px 8px;border-bottom:1px solid #eef4fa;vertical-align:middle}
+  tr:hover td{background:#f6fbff}
+  .mini-foto{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block}
+  .mini-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+               font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#0284c7,var(--preto2))}
+  .tipo{font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px}
+  .tipo.entrada{background:#dcfce7;color:#166534}
+  .tipo.saida{background:#fee2e2;color:#991b1b}
+  .paginacao{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13.5px;color:var(--cinza);flex-wrap:wrap;gap:10px}
+  .paginacao .botoes{display:flex;gap:8px}
+  .paginacao button{padding:8px 14px}
+  .paginacao button:disabled{opacity:.4;cursor:not-allowed}
+  .barra-depto{display:grid;grid-template-columns:170px 1fr 110px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eef4fa;font-size:14px}
+  .trilha{background:#e2e8f0;border-radius:999px;height:12px;overflow:hidden}
+  .preenchimento{height:100%;background:linear-gradient(90deg,var(--azul),#0284c7);border-radius:999px}
+  .acoes-relatorio{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .nota{font-size:12.5px;color:var(--cinza);line-height:1.55;margin-top:12px}
+  footer{background:var(--preto);color:var(--azul-claro);padding:22px 0;font-size:13px;text-align:center;line-height:1.7}
+  footer strong{color:#fff}
+  @media(max-width:980px){.grade{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.cards{grid-template-columns:1fr 1fr}.filtros{grid-template-columns:1fr}
+    .barra-depto{grid-template-columns:110px 1fr 84px}.relogio{text-align:left}.marca h1{font-size:21px}
+    .tabela-rolavel{overflow-x:auto}table{min-width:560px}}
+  @media print{header nav,.botoes-camera,.ponto,.filtros,.acoes-relatorio,.paginacao{display:none!important}
+    body{background:#fff}section.painel,.card{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topo">
+      <div class="marca">
+        <div class="logo">🕐</div>
+        <div>
+          <h1>Ponto<span>Ágil</span></h1>
+          <p>Registro de ponto com foto — estrutura para empresa com até 4.000 funcionários</p>
+        </div>
+      </div>
+      <div class="relogio">
+        <div class="hora" id="relogio">--:--:--</div>
+        <div class="data" id="dataHoje"></div>
+      </div>
+    </div>
+    <nav>
+      <a href="#registrar">Registrar ponto</a>
+      <a href="#registros">Registros</a>
+      <a href="#funcionarios">Funcionários</a>
+      <a href="#relatorios">Relatórios e planilha</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="cards">
+    <div class="card destaque">
+      <div class="rotulo">Funcionários</div>
+      <div class="valor" id="statTotal">4.000</div>
+      <div class="detalhe">base demonstrativa fictícia</div>
+    </div>
+    <div class="card">
+      <div class="rotulo">Presentes agora</div>
+      <div class="valor" id="statPresentes">0</div>
+      <div class="detalhe">último registro: entrada</div>
+    </div>
+    <div class="card">
+      <div class="rotulo">Entradas hoje</div>
+      <div class="valor" id="statEntradas">0</div>
+      <div class="detalhe">registros do dia</div>
+    </div>
+    <div class="card">
+      <div class="rotulo">Saídas hoje</div>
+      <div class="valor" id="statSaidas">0</div>
+      <div class="detalhe">registros do dia</div>
+    </div>
+  </div>
+
+  <div class="grade">
+    <!-- REGISTRAR PONTO -->
+    <section class="painel" id="registrar">
+      <h2>Registrar ponto</h2>
+      <p class="sub">Digite a matrícula (ex.: 100001), confira o funcionário, tire a foto e confirme entrada ou saída.</p>
+
+      <label for="matricula">Matrícula do funcionário</label>
+      <div class="linha">
+        <input id="matricula" inputmode="numeric" placeholder="Ex.: 100001" autocomplete="off">
+        <button class="btn-azul" id="btnBuscar" style="flex:0 0 110px">Buscar</button>
+      </div>
+
+      <div class="funcionario" id="cartaoFuncionario">
+        <div class="avatar" id="avatarFunc">?</div>
+        <div>
+          <h3 id="nomeFunc">Nenhum funcionário selecionado</h3>
+          <p id="detalheFunc">Busque pela matrícula para começar.</p>
+          <span class="selo sem" id="statusFunc">aguardando busca</span>
+        </div>
+      </div>
+
+      <label>Foto do funcionário no registro</label>
+      <div class="camera" id="cameraBox">
+        <div class="aviso" id="cameraAviso">
+          <span class="icone">📷</span>
+          Câmera desligada.<br>Toque em “Ligar câmera” para fotografar no ato do ponto.
+        </div>
+        <video id="video" autoplay playsinline muted></video>
+        <img class="foto" id="fotoPreview" alt="Foto capturada do funcionário">
+      </div>
+      <div class="botoes-camera">
+        <button class="btn-escuro" id="btnCamera">📷 Ligar câmera</button>
+        <button class="btn-azul" id="btnFoto" disabled>Capturar foto</button>
+        <button class="btn-claro" id="btnUpload">Enviar foto</button>
+        <input type="file" id="inputFoto" accept="image/*" capture="user" hidden>
+      </div>
+      <p class="nota">A foto é reduzida (320×240) antes de salvar, para não pesar. Sem câmera, o registro usa as iniciais do funcionário. Em produção, a foto vai para armazenamento de arquivos (ex.: S3) e o banco guarda só o link — ver README.</p>
+
+      <div class="ponto">
+        <button class="btn-entrada" id="btnEntrada">✔ ENTRADA</button>
+        <button class="btn-saida" id="btnSaida">✖ SAÍDA</button>
+      </div>
+      <div class="msg" id="mensagem"></div>
+    </section>
+
+    <div>
+      <!-- REGISTROS -->
+      <section class="painel" id="registros">
+        <h2>Registros de ponto</h2>
+        <p class="sub">Busca e filtros instantâneos, com paginação — a tela nunca carrega milhares de linhas de uma vez.</p>
+        <div class="filtros">
+          <input id="buscaRegistro" placeholder="Buscar nome ou matrícula...">
+          <select id="filtroTipo">
+            <option value="">Entrada e saída</option>
+            <option value="entrada">Só entradas</option>
+            <option value="saida">Só saídas</option>
+          </select>
+          <select id="filtroDepto"><option value="">Todos os departamentos</option></select>
+        </div>
+        <div class="tabela-rolavel">
+          <table>
+            <thead><tr><th>Foto</th><th>Funcionário</th><th>Departamento</th><th>Tipo</th><th>Data e hora</th></tr></thead>
+            <tbody id="corpoRegistros"></tbody>
+          </table>
+        </div>
+        <div class="paginacao">
+          <span id="infoRegistros"></span>
+          <div class="botoes">
+            <button class="btn-claro" id="regAnterior">← Anterior</button>
+            <button class="btn-claro" id="regProxima">Próxima →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELATÓRIOS -->
+      <section class="painel" id="relatorios">
+        <h2>Relatórios e planilha</h2>
+        <p class="sub">Presença por departamento hoje e exportação dos registros filtrados.</p>
+        <div id="relatorioDeptos"></div>
+        <div class="acoes-relatorio">
+          <button class="btn-azul" id="btnCsv">⬇ Planilha CSV</button>
+          <button class="btn-escuro" id="btnExcel">⬇ Planilha Excel</button>
+          <button class="btn-claro" id="btnImprimir">🖨 Imprimir / PDF</button>
+        </div>
+        <p class="nota">A exportação respeita a busca e os filtros da tabela de registros. Para 4.000 funcionários, o relatório mensal completo deve ser gerado no servidor em segundo plano e baixado pronto — arquitetura detalhada no README.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- FUNCIONÁRIOS -->
+  <section class="painel" id="funcionarios">
+    <h2>Funcionários <span style="color:var(--cinza);font-size:14px">(base demonstrativa de 4.000 pessoas fictícias)</span></h2>
+    <p class="sub">Pesquise por nome, matrícula ou departamento. A lista é paginada de 25 em 25 para manter a tela leve mesmo com a base cheia.</p>
+    <div class="filtros">
+      <input id="buscaFuncionario" placeholder="Buscar nome ou matrícula...">
+      <select id="filtroDeptoFunc"><option value="">Todos os departamentos</option></select>
+      <button class="btn-claro" id="btnExemplo">Usar matrícula de exemplo</button>
+    </div>
+    <div class="tabela-rolavel">
+      <table>
+        <thead><tr><th>Matrícula</th><th>Nome</th><th>Cargo</th><th>Departamento</th><th>Turno</th><th>Situação hoje</th></tr></thead>
+        <tbody id="corpoFuncionarios"></tbody>
+      </table>
+    </div>
+    <div class="paginacao">
+      <span id="infoFuncionarios"></span>
+      <div class="botoes">
+        <button class="btn-claro" id="funcAnterior">← Anterior</button>
+        <button class="btn-claro" id="funcProxima">Próxima →</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>PontoÁgil</strong> — sistema demonstrativo em HTML, CSS e JavaScript, sem nenhum dado real.<br>
+    Desenvolvido por Francis da Silva · Full Stack &amp; Designer · Volta Redonda/RJ
+  </div>
+</footer>
+
+<canvas id="canvasFoto" width="320" height="240" hidden></canvas>
+
+<script>
+"use strict";
+/* ============================================================
+   PontoÁgil — registro de ponto com foto para até 4.000 funcionários
+   Demonstração 100% front-end: base fictícia gerada no navegador,
+   registros salvos em localStorage. Arquitetura de produção no README.
+   ============================================================ */
+
+const TOTAL_FUNCIONARIOS = 4000;
+const POR_PAGINA_REGISTROS = 10;
+const POR_PAGINA_FUNC = 25;
+const CHAVE_REGISTROS = "pontoagil_registros_v1";
+
+const DEPARTAMENTOS = ["Produção","Logística","Administrativo","Comercial","Financeiro",
+  "Recursos Humanos","Tecnologia","Manutenção","Qualidade","Atendimento"];
+const CARGOS = {
+  "Produção":["Operador de Produção","Auxiliar de Produção","Supervisor de Turno"],
+  "Logística":["Conferente","Auxiliar de Logística","Motorista"],
+  "Administrativo":["Assistente Administrativo","Analista Administrativo","Recepcionista"],
+  "Comercial":["Vendedor","Consultor Comercial","Gerente de Contas"],
+  "Financeiro":["Analista Financeiro","Assistente Financeiro","Contador"],
+  "Recursos Humanos":["Analista de RH","Assistente de DP","Recrutador"],
+  "Tecnologia":["Desenvolvedor","Analista de Suporte","Analista de Sistemas"],
+  "Manutenção":["Técnico de Manutenção","Eletricista","Mecânico"],
+  "Qualidade":["Inspetor de Qualidade","Analista de Qualidade","Auditor"],
+  "Atendimento":["Atendente","Analista de Atendimento","Supervisor de SAC"]
+};
+const TURNOS = ["06:00 – 14:00","08:00 – 17:00","14:00 – 22:00","22:00 – 06:00"];
+const NOMES = ["Ana","Bruno","Carla","Diego","Elisa","Felipe","Gabriela","Henrique","Isabela","João",
+  "Karina","Lucas","Mariana","Nelson","Olívia","Paulo","Renata","Samuel","Tatiane","Vinícius",
+  "Aline","Rafael","Juliana","Marcos","Fernanda","Thiago","Camila","Rodrigo","Patrícia","André"];
+const SOBRENOMES = ["Silva","Santos","Oliveira","Souza","Pereira","Costa","Rodrigues","Almeida",
+  "Nascimento","Lima","Araújo","Fernandes","Carvalho","Gomes","Martins","Rocha","Ribeiro","Dias",
+  "Teixeira","Moreira","Correia","Cardoso","Freitas","Pinto","Cavalcanti","Monteiro","Barbosa"];
+
+/* Gerador pseudoaleatório com semente: a base fictícia é sempre a mesma. */
+function mulberry32(semente){
+  return function(){
+    semente |= 0; semente = semente + 0x6D2B79F5 | 0;
+    let t = Math.imul(semente ^ semente >>> 15, 1 | semente);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* Base de 4.000 funcionários fictícios + índice por matrícula (Map = busca instantânea). */
+const funcionarios = [];
+const indiceMatricula = new Map();
+(function gerarBase(){
+  const rnd = mulberry32(20261217);
+  for(let i = 0; i < TOTAL_FUNCIONARIOS; i++){
+    const depto = DEPARTAMENTOS[Math.floor(rnd() * DEPARTAMENTOS.length)];
+    const cargos = CARGOS[depto];
+    const f = {
+      matricula: String(100001 + i),
+      nome: NOMES[Math.floor(rnd() * NOMES.length)] + " " +
+            SOBRENOMES[Math.floor(rnd() * SOBRENOMES.length)] + " " +
+            SOBRENOMES[Math.floor(rnd() * SOBRENOMES.length)],
+      cargo: cargos[Math.floor(rnd() * cargos.length)],
+      departamento: depto,
+      turno: TURNOS[Math.floor(rnd() * TURNOS.length)]
+    };
+    funcionarios.push(f);
+    indiceMatricula.set(f.matricula, f);
+  }
+})();
+
+/* ---------- Registros (localStorage) ---------- */
+function hojeISO(d){ d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+
+function carregarRegistros(){
+  try{
+    const bruto = localStorage.getItem(CHAVE_REGISTROS);
+    if(bruto) return JSON.parse(bruto);
+  }catch(e){ /* localStorage indisponível: segue só em memória */ }
+  return null;
+}
+function salvarRegistros(){
+  try{ localStorage.setItem(CHAVE_REGISTROS, JSON.stringify(registros)); }
+  catch(e){ mostrarMensagem("Armazenamento do navegador cheio: registros antigos com foto podem não salvar. Exporte a planilha e limpe os dados do site.", "erro"); }
+}
+
+/* Semente de demonstração: entradas/saídas fictícias de hoje, sem foto. */
+function registrosExemplo(){
+  const rnd = mulberry32(987654);
+  const lista = [];
+  const base = new Date(); base.setHours(0,0,0,0);
+  const agora = new Date();
+  for(let i = 0; i < 160; i++){
+    const f = funcionarios[Math.floor(rnd() * TOTAL_FUNCIONARIOS)];
+    const entrada = new Date(base.getTime() + (5.5 + rnd() * 3) * 3600000);
+    if(entrada > agora) continue;
+    lista.push({matricula:f.matricula, nome:f.nome, departamento:f.departamento,
+                tipo:"entrada", quando:entrada.toISOString(), foto:null});
+    if(rnd() < 0.35){
+      const saida = new Date(entrada.getTime() + (4 + rnd() * 5) * 3600000);
+      if(saida <= agora)
+        lista.push({matricula:f.matricula, nome:f.nome, departamento:f.departamento,
+                    tipo:"saida", quando:saida.toISOString(), foto:null});
+    }
+  }
+  return lista.sort((a,b) => a.quando < b.quando ? -1 : 1);
+}
+
+let registros = carregarRegistros();
+if(!registros){ registros = registrosExemplo(); salvarRegistros(); }
+
+/* Situação atual de cada funcionário hoje (último registro do dia). */
+function situacoesHoje(){
+  const mapa = new Map();
+  const hoje = hojeISO();
+  for(const r of registros){
+    if(hojeISO(new Date(r.quando)) === hoje) mapa.set(r.matricula, r.tipo);
+  }
+  return mapa;
+}
+
+/* ---------- Utilidades de tela ---------- */
+const $ = id => document.getElementById(id);
+function iniciais(nome){ return nome.split(" ").filter(Boolean).slice(0,2).map(p => p[0]).join("").toUpperCase(); }
+function formatarDataHora(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString("pt-BR") + " " +
+         d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function mostrarMensagem(texto, tipo){
+  const el = $("mensagem");
+  el.textContent = texto;
+  el.className = "msg " + tipo;
+}
+function escapar(s){ return String(s).replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* Relógio ao vivo */
+function atualizarRelogio(){
+  const agora = new Date();
+  $("relogio").textContent = agora.toLocaleTimeString("pt-BR");
+  $("dataHoje").textContent = agora.toLocaleDateString("pt-BR",
+    {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+}
+setInterval(atualizarRelogio, 1000); atualizarRelogio();
+
+/* ---------- Estatísticas e relatório por departamento ---------- */
+function atualizarPainel(){
+  const hoje = hojeISO();
+  const doDia = registros.filter(r => hojeISO(new Date(r.quando)) === hoje);
+  const situacoes = situacoesHoje();
+  let presentes = 0;
+  situacoes.forEach(tipo => { if(tipo === "entrada") presentes++; });
+  $("statTotal").textContent = TOTAL_FUNCIONARIOS.toLocaleString("pt-BR");
+  $("statPresentes").textContent = presentes.toLocaleString("pt-BR");
+  $("statEntradas").textContent = doDia.filter(r => r.tipo === "entrada").length.toLocaleString("pt-BR");
+  $("statSaidas").textContent = doDia.filter(r => r.tipo === "saida").length.toLocaleString("pt-BR");
+
+  const totalDepto = {}, presentesDepto = {};
+  for(const f of funcionarios) totalDepto[f.departamento] = (totalDepto[f.departamento] || 0) + 1;
+  situacoes.forEach((tipo, matricula) => {
+    if(tipo !== "entrada") return;
+    const f = indiceMatricula.get(matricula);
+    if(f) presentesDepto[f.departamento] = (presentesDepto[f.departamento] || 0) + 1;
+  });
+  $("relatorioDeptos").innerHTML = DEPARTAMENTOS.map(d => {
+    const total = totalDepto[d] || 0, pres = presentesDepto[d] || 0;
+    const pct = total ? Math.round(pres / total * 100) : 0;
+    return '<div class="barra-depto"><span>' + escapar(d) + '</span>' +
+      '<div class="trilha"><div class="preenchimento" style="width:' + pct + '%"></div></div>' +
+      '<span>' + pres + ' / ' + total + ' (' + pct + '%)</span></div>';
+  }).join("");
+}
+
+/* ---------- Seleção do funcionário ---------- */
+let funcionarioAtual = null;
+let fotoAtual = null;
+
+function selecionarFuncionario(f){
+  funcionarioAtual = f;
+  fotoAtual = null;
+  $("fotoPreview").style.display = "none";
+  if(!$("video").srcObject) $("cameraAviso").style.display = "block";
+  if(!f){
+    $("avatarFunc").textContent = "?";
+    $("nomeFunc").textContent = "Nenhum funcionário selecionado";
+    $("detalheFunc").textContent = "Busque pela matrícula para começar.";
+    $("statusFunc").className = "selo sem";
+    $("statusFunc").textContent = "aguardando busca";
+    return;
+  }
+  $("avatarFunc").textContent = iniciais(f.nome);
+  $("nomeFunc").textContent = f.nome;
+  $("detalheFunc").textContent = "Matrícula " + f.matricula + " · " + f.cargo + " · " +
+                                 f.departamento + " · Turno " + f.turno;
+  const situacao = situacoesHoje().get(f.matricula);
+  const selo = $("statusFunc");
+  if(situacao === "entrada"){ selo.className = "selo dentro"; selo.textContent = "● dentro da empresa"; }
+  else if(situacao === "saida"){ selo.className = "selo fora"; selo.textContent = "● fora da empresa"; }
+  else { selo.className = "selo sem"; selo.textContent = "sem registro hoje"; }
+}
+
+function buscarMatricula(){
+  const matricula = $("matricula").value.trim();
+  if(!matricula){ mostrarMensagem("Digite a matrícula do funcionário.", "info"); return; }
+  const f = indiceMatricula.get(matricula);
+  if(!f){
+    selecionarFuncionario(null);
+    mostrarMensagem("Matrícula " + matricula + " não encontrada na base de " +
+      TOTAL_FUNCIONARIOS.toLocaleString("pt-BR") + " funcionários. Confira o número e tente de novo.", "erro");
+    return;
+  }
+  selecionarFuncionario(f);
+  mostrarMensagem("Funcionário localizado: " + f.nome + " (" + f.departamento + "). Tire a foto e confirme o ponto.", "info");
+}
+$("btnBuscar").addEventListener("click", buscarMatricula);
+$("matricula").addEventListener("keydown", e => { if(e.key === "Enter") buscarMatricula(); });
+$("btnExemplo").addEventListener("click", () => {
+  const f = funcionarios[Math.floor(Math.random() * TOTAL_FUNCIONARIOS)];
+  $("matricula").value = f.matricula;
+  buscarMatricula();
+  document.getElementById("registrar").scrollIntoView({behavior:"smooth"});
+});
+
+/* ---------- Câmera e foto ---------- */
+let streamCamera = null;
+$("btnCamera").addEventListener("click", async () => {
+  if(streamCamera){ pararCamera(); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    mostrarMensagem("Este navegador não liberou a câmera. Use o botão “Enviar foto” ou abra a página em HTTPS/localhost.", "erro");
+    return;
+  }
+  try{
+    streamCamera = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}, audio:false});
+    const video = $("video");
+    video.srcObject = streamCamera;
+    video.style.display = "block";
+    $("fotoPreview").style.display = "none";
+    $("cameraAviso").style.display = "none";
+    $("btnFoto").disabled = false;
+    $("btnCamera").textContent = "⏹ Desligar câmera";
+  }catch(e){
+    mostrarMensagem("Não foi possível acessar a câmera (permissão negada ou aparelho sem câmera). Você pode enviar uma foto pelo botão ao lado.", "erro");
+  }
+});
+function pararCamera(){
+  if(streamCamera) streamCamera.getTracks().forEach(t => t.stop());
+  streamCamera = null;
+  $("video").style.display = "none";
+  $("btnFoto").disabled = true;
+  $("btnCamera").textContent = "📷 Ligar câmera";
+  if(!fotoAtual) $("cameraAviso").style.display = "block";
+}
+$("btnFoto").addEventListener("click", () => {
+  const video = $("video"), canvas = $("canvasFoto"), ctx = canvas.getContext("2d");
+  if(!video.videoWidth){ mostrarMensagem("A câmera ainda está abrindo. Aguarde um instante e capture de novo.", "info"); return; }
+  /* Recorta o centro em 4:3 e reduz para 320×240: foto leve para milhares de registros. */
+  const origemLargura = Math.min(video.videoWidth, video.videoHeight * 4 / 3);
+  const origemX = (video.videoWidth - origemLargura) / 2;
+  ctx.drawImage(video, origemX, 0, origemLargura, video.videoHeight, 0, 0, 320, 240);
+  fotoAtual = canvas.toDataURL("image/jpeg", 0.72);
+  const img = $("fotoPreview");
+  img.src = fotoAtual; img.style.display = "block";
+  $("video").style.display = "none";
+  mostrarMensagem("Foto capturada. Agora confirme ENTRADA ou SAÍDA.", "ok");
+});
+$("btnUpload").addEventListener("click", () => $("inputFoto").click());
+$("inputFoto").addEventListener("change", e => {
+  const arquivo = e.target.files[0];
+  if(!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = $("canvasFoto"), ctx = canvas.getContext("2d");
+      const escala = Math.max(320 / img.width, 240 / img.height);
+      const l = img.width * escala, a = img.height * escala;
+      ctx.drawImage(img, (320 - l) / 2, (240 - a) / 2, l, a);
+      fotoAtual = canvas.toDataURL("image/jpeg", 0.72);
+      const preview = $("fotoPreview");
+      preview.src = fotoAtual; preview.style.display = "block";
+      $("cameraAviso").style.display = "none";
+      $("video").style.display = "none";
+      mostrarMensagem("Foto carregada. Agora confirme ENTRADA ou SAÍDA.", "ok");
+    };
+    img.src = leitor.result;
+  };
+  leitor.readAsDataURL(arquivo);
+  e.target.value = "";
+});
+
+/* ---------- Registrar entrada/saída ---------- */
+function registrarPonto(tipo){
+  if(!funcionarioAtual){
+    mostrarMensagem("Primeiro busque o funcionário pela matrícula.", "erro");
+    $("matricula").focus();
+    return;
+  }
+  const situacao = situacoesHoje().get(funcionarioAtual.matricula);
+  if(tipo === "entrada" && situacao === "entrada"){
+    mostrarMensagem(funcionarioAtual.nome + " já está dentro da empresa (último registro foi entrada). Registre a saída antes de uma nova entrada.", "erro");
+    return;
+  }
+  if(tipo === "saida" && situacao !== "entrada"){
+    mostrarMensagem(funcionarioAtual.nome + " não tem entrada aberta hoje, então não há saída para registrar.", "erro");
+    return;
+  }
+  const registro = {
+    matricula: funcionarioAtual.matricula,
+    nome: funcionarioAtual.nome,
+    departamento: funcionarioAtual.departamento,
+    tipo: tipo,
+    quando: new Date().toISOString(),
+    foto: fotoAtual
+  };
+  registros.push(registro);
+  salvarRegistros();
+  mostrarMensagem((tipo === "entrada" ? "✔ Entrada" : "✖ Saída") + " registrada para " +
+    registro.nome + " às " + new Date(registro.quando).toLocaleTimeString("pt-BR") +
+    (fotoAtual ? ", com foto." : ", sem foto (iniciais)."), "ok");
+  selecionarFuncionario(funcionarioAtual);
+  atualizarPainel(); renderRegistros(); renderFuncionarios();
+}
+$("btnEntrada").addEventListener("click", () => registrarPonto("entrada"));
+$("btnSaida").addEventListener("click", () => registrarPonto("saida"));
+
+/* ---------- Tabela de registros (filtro + paginação) ---------- */
+let paginaRegistros = 0;
+function registrosFiltrados(){
+  const busca = $("buscaRegistro").value.trim().toLowerCase();
+  const tipo = $("filtroTipo").value;
+  const depto = $("filtroDepto").value;
+  return registros
+    .filter(r => (!tipo || r.tipo === tipo) &&
+                 (!depto || r.departamento === depto) &&
+                 (!busca || r.nome.toLowerCase().includes(busca) || r.matricula.includes(busca)))
+    .slice().sort((a,b) => a.quando < b.quando ? 1 : -1);
+}
+function renderRegistros(){
+  const lista = registrosFiltrados();
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA_REGISTROS));
+  if(paginaRegistros >= paginas) paginaRegistros = paginas - 1;
+  const inicio = paginaRegistros * POR_PAGINA_REGISTROS;
+  const pagina = lista.slice(inicio, inicio + POR_PAGINA_REGISTROS);
+  $("corpoRegistros").innerHTML = pagina.length ? pagina.map(r =>
+    "<tr><td>" + (r.foto
+      ? '<img class="mini-foto" src="' + r.foto + '" alt="Foto de ' + escapar(r.nome) + '">'
+      : '<div class="mini-avatar">' + iniciais(r.nome) + "</div>") + "</td>" +
+    "<td><strong>" + escapar(r.nome) + "</strong><br><small>Matrícula " + r.matricula + "</small></td>" +
+    "<td>" + escapar(r.departamento) + "</td>" +
+    '<td><span class="tipo ' + r.tipo + '">' + (r.tipo === "entrada" ? "ENTRADA" : "SAÍDA") + "</span></td>" +
+    "<td>" + formatarDataHora(r.quando) + "</td></tr>"
+  ).join("") : '<tr><td colspan="5" style="text-align:center;color:var(--cinza);padding:22px">Nenhum registro encontrado com esses filtros.</td></tr>';
+  $("infoRegistros").textContent = lista.length.toLocaleString("pt-BR") + " registro(s) · página " +
+    (paginaRegistros + 1) + " de " + paginas;
+  $("regAnterior").disabled = paginaRegistros === 0;
+  $("regProxima").disabled = paginaRegistros >= paginas - 1;
+}
+["buscaRegistro","filtroTipo","filtroDepto"].forEach(id =>
+  $(id).addEventListener("input", () => { paginaRegistros = 0; renderRegistros(); }));
+$("regAnterior").addEventListener("click", () => { paginaRegistros--; renderRegistros(); });
+$("regProxima").addEventListener("click", () => { paginaRegistros++; renderRegistros(); });
+
+/* ---------- Tabela de funcionários (busca + paginação sobre 4.000) ---------- */
+let paginaFunc = 0;
+function funcionariosFiltrados(){
+  const busca = $("buscaFuncionario").value.trim().toLowerCase();
+  const depto = $("filtroDeptoFunc").value;
+  if(!busca && !depto) return funcionarios;
+  return funcionarios.filter(f =>
+    (!depto || f.departamento === depto) &&
+    (!busca || f.nome.toLowerCase().includes(busca) || f.matricula.includes(busca)));
+}
+function renderFuncionarios(){
+  const lista = funcionariosFiltrados();
+  const situacoes = situacoesHoje();
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA_FUNC));
+  if(paginaFunc >= paginas) paginaFunc = paginas - 1;
+  const inicio = paginaFunc * POR_PAGINA_FUNC;
+  const pagina = lista.slice(inicio, inicio + POR_PAGINA_FUNC);
+  $("corpoFuncionarios").innerHTML = pagina.length ? pagina.map(f => {
+    const s = situacoes.get(f.matricula);
+    const selo = s === "entrada" ? '<span class="selo dentro">● dentro</span>'
+               : s === "saida"   ? '<span class="selo fora">● fora</span>'
+               : '<span class="selo sem">sem registro</span>';
+    return "<tr><td>" + f.matricula + "</td><td><strong>" + escapar(f.nome) + "</strong></td>" +
+      "<td>" + escapar(f.cargo) + "</td><td>" + escapar(f.departamento) + "</td>" +
+      "<td>" + f.turno + "</td><td>" + selo + "</td></tr>";
+  }).join("") : '<tr><td colspan="6" style="text-align:center;color:var(--cinza);padding:22px">Nenhum funcionário encontrado.</td></tr>';
+  $("infoFuncionarios").textContent = lista.length.toLocaleString("pt-BR") +
+    " funcionário(s) · página " + (paginaFunc + 1) + " de " + paginas +
+    " · mostrando " + pagina.length + " por vez (tela leve com base cheia)";
+  $("funcAnterior").disabled = paginaFunc === 0;
+  $("funcProxima").disabled = paginaFunc >= paginas - 1;
+}
+["buscaFuncionario","filtroDeptoFunc"].forEach(id =>
+  $(id).addEventListener("input", () => { paginaFunc = 0; renderFuncionarios(); }));
+$("funcAnterior").addEventListener("click", () => { paginaFunc--; renderFuncionarios(); });
+$("funcProxima").addEventListener("click", () => { paginaFunc++; renderFuncionarios(); });
+
+/* ---------- Exportação planilha ---------- */
+function baixar(nomeArquivo, conteudo, tipo){
+  const blob = new Blob([conteudo], {type: tipo});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nomeArquivo; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function linhasExportacao(){
+  return registrosFiltrados().slice().reverse().map(r => ({
+    matricula: r.matricula, nome: r.nome, departamento: r.departamento,
+    tipo: r.tipo === "entrada" ? "Entrada" : "Saída",
+    data: new Date(r.quando).toLocaleDateString("pt-BR"),
+    hora: new Date(r.quando).toLocaleTimeString("pt-BR"),
+    foto: r.foto ? "Sim" : "Não"
+  }));
+}
+$("btnCsv").addEventListener("click", () => {
+  const linhas = linhasExportacao();
+  const csv = "\uFEFFMatrícula;Nome;Departamento;Tipo;Data;Hora;Foto\n" +
+    linhas.map(l => [l.matricula, l.nome, l.departamento, l.tipo, l.data, l.hora, l.foto]
+      .map(v => '"' + String(v).replace(/"/g,'""') + '"').join(";")).join("\n");
+  baixar("registro-ponto-" + hojeISO() + ".csv", csv, "text/csv;charset=utf-8");
+});
+$("btnExcel").addEventListener("click", () => {
+  const linhas = linhasExportacao();
+  const html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>' +
+    '<table border="1"><tr><th>Matrícula</th><th>Nome</th><th>Departamento</th><th>Tipo</th><th>Data</th><th>Hora</th><th>Foto</th></tr>' +
+    linhas.map(l => "<tr><td>" + l.matricula + "</td><td>" + escapar(l.nome) + "</td><td>" +
+      escapar(l.departamento) + "</td><td>" + l.tipo + "</td><td>" + l.data + "</td><td>" +
+      l.hora + "</td><td>" + l.foto + "</td></tr>").join("") + "</table></body></html>";
+  baixar("registro-ponto-" + hojeISO() + ".xls", html, "application/vnd.ms-excel;charset=utf-8");
+});
+$("btnImprimir").addEventListener("click", () => window.print());
+
+/* ---------- Inicialização ---------- */
+for(const d of DEPARTAMENTOS){
+  $("filtroDepto").insertAdjacentHTML("beforeend", "<option>" + escapar(d) + "</option>");
+  $("filtroDeptoFunc").insertAdjacentHTML("beforeend", "<option>" + escapar(d) + "</option>");
+}
+atualizarPainel();
+renderRegistros();
+renderFuncionarios();
+</script>
+</body>
+</html>
